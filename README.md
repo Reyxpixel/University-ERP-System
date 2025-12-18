@@ -223,19 +223,7 @@ From the **Student Dashboard**:
 - Passwords are not stored in plaintext.
 - Password hashing is implemented in `src/util/PasswordUtils.java` using **SHA-256**.
 - Authentication is isolated in a separate database (`data/auth.db`).
-
-## Troubleshooting
-
-- **Wrong classpath separator**:
-  - Windows uses `;` in `-cp`
-  - Linux/macOS uses `:` in `-cp`
-- **Images not loading**:
-  - Run the app from the project root so relative paths like `src/ui/Universitybackground.png` resolve.
-- **SQLite JDBC errors on newer Java**:
-  - Ensure you run with `--enable-native-access=ALL-UNNAMED` as shown above.
-- **"Database got cleared" surprise**:
-  - This is expected with the current `Main.java` seed logic (clears + re-seeds at startup).
-
+  
 ## Maintenance mode
 
 When maintenance mode is enabled:
@@ -243,8 +231,4 @@ When maintenance mode is enabled:
 - All write operations (register, drop, grade entry) are blocked
 - A visible banner is displayed in the UI
 - Only admins can toggle maintenance mode
-
-## License
-
-No license file is included in this repository. This project appears to be for academic/educational use.
 
