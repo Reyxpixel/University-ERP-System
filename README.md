@@ -1,4 +1,4 @@
-IIITD ERP System
+University ERP System
 ================
 
 Java Swing desktop ERP portal (IIIT-Delhi themed) for managing:
@@ -230,7 +230,7 @@ From the **Student Dashboard**:
   - Windows uses `;` in `-cp`
   - Linux/macOS uses `:` in `-cp`
 - **Images not loading**:
-  - Run the app from the project root so relative paths like `src/ui/iiitdbackground.png` resolve.
+  - Run the app from the project root so relative paths like `src/ui/Universitybackground.png` resolve.
 - **SQLite JDBC errors on newer Java**:
   - Ensure you run with `--enable-native-access=ALL-UNNAMED` as shown above.
 - **"Database got cleared" surprise**:
