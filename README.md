@@ -1,135 +1,250 @@
 IIITD ERP System
+================
 
-A desktop application written in Java using Swing that helps us manage courses, class sections, enrollments, and grades. The system supports three types of users which are Students, Instructors, and Administrators.
+Java Swing desktop ERP portal (IIIT-Delhi themed) for managing:
 
-Common Features
-- Login System: Secure authentication with password hashing
-- Role-based Dashboards: Each user type has a customized dashboard
-- Change Password: Users can change their passwords from the login screen or their dashboard
-- Modern UI: Clean, modern interface with rounded buttons and consistent styling
+- Courses and sections
+- Enrollment / registration workflows
+- Grading and transcript export
+- Admin operations (users, course offerings, maintenance mode, backup/restore)
 
-Student Features
-- Course Catalog: Browse available courses with details (code, title, credits, capacity, instructor)
-- Registration: Register for course sections (with availability checks)
-- Drop Sections: Drop registered sections before deadline
-- Timetable: View registered sections organized by day/time
-- Grades: View assessment components and final grades
-- Transcript: Download transcript (CSV format)
+The application supports three roles:
 
-Instructor Features
-- My Sections: View assigned sections for the current term
-- Grade Entry: Enter scores for assessments and compute final grades
-- Class Statistics: View simple statistics (averages, etc.)
-- Grading Management: Expand student rows to enter detailed grades
+- **Student**
+- **Instructor**
+- **Admin**
 
-Admin Features
-- User Management: Add users (students/instructors/admins)
-- Course Management: Create/edit courses and sections
-- Section Assignment: Assign instructors to sections
-- Maintenance Mode: Toggle maintenance mode (view-only for students/instructors)
-- Statistics Dashboard: View system-wide statistics
+## Table of contents
 
-Requirements
+- [Features](#features)
+- [Tech stack](#tech-stack)
+- [Diagrams and deliverables](#diagrams-and-deliverables)
+- [Getting started](#getting-started)
+  - [Prerequisites](#prerequisites)
+  - [Compile](#compile)
+  - [Run](#run)
+- [Default accounts (seed data)](#default-accounts-seed-data)
+- [Databases](#databases)
+- [Backup and restore (CSV)](#backup-and-restore-csv)
+- [Transcript export](#transcript-export)
+- [Project structure](#project-structure)
+- [Security notes](#security-notes)
+- [Troubleshooting](#troubleshooting)
+- [Maintenance mode](#maintenance-mode)
+- [License](#license)
 
-- Java: JDK 11 or higher
-- SQLite JDBC Driver: Included in "lib/sqlite-jdbc-3.50.3.0.jar"
+## Features
 
-Database Structure
+### Common
 
-The application uses two separate databases:
+- **Authentication**: Login with hashed passwords
+- **Role-based dashboards**: Different UI per role
+- **Change password**: From login screen and/or inside dashboard
+- **UI**: Modern Swing UI components with consistent styling
 
-Auth DB ("data/auth.db")
-- users: Stores username, password_hash, and role
-- Passwords are stored as secure hashes (never plaintext)
+### Student
 
-ERP DB ("data/erp.db")
-- students: Student profiles (user_id, roll_no, program, year)
-- instructors: Instructor profiles (user_id, department)
-- courses: Course information (code, title, credits)
-- sections: Section details (course_id, instructor_id, day_time, room, capacity, semester, year)
-- enrollments: Student enrollments (student_id, section_id, status)
-- grades: Grade records (enrollment_id, component, score, final_grade)
-- settings: System settings (key, value) including maintenance_mode
+- **Browse catalog**: View available courses/sections with capacity and instructor details
+- **Register / drop**: Enroll in sections with capacity checks
+- **Timetable**: View registered sections by day/time
+- **Grades view**: View grades for enrolled courses
+- **Transcript**: Export transcript as **CSV** (PDF export is currently a placeholder)
 
-COMPILING:
+### Instructor
 
-Windows (PowerShell):
+- **My sections**: View assigned sections
+- **Grade entry**: Enter/update grades for students in instructor's sections
+- **Class overview**: View basic statistics/summary
+
+### Admin
+
+- **User management**: Create/delete users and update credentials
+- **Course/section management**: Maintain courses and section offerings
+- **Instructor assignment**: Assign instructors to sections
+- **Maintenance mode**: Toggle read-only mode for Students/Instructors
+- **Backup/restore**: Export/import both databases as CSV files
+
+## Tech stack
+
+- **Language**: Java (JDK 11+)
+- **UI**: Java Swing
+- **Database**: SQLite
+- **DB driver**: `sqlite-jdbc-3.50.3.0.jar` (included under `lib/`)
+
+## Diagrams and deliverables
+
+The repository includes documentation assets you can view directly on GitHub:
+
+- **Use case / feature list**
+  - `2024493_2024456_useCaseFeatureListDiagram.jpg`
+  - ![Use case / feature list](2024493_2024456_useCaseFeatureListDiagram.jpg)
+- **Student enrollment flow**
+  - `2024493_2024456_studentEnrollDiagram.jpg`
+  - ![Student enrollment flow](2024493_2024456_studentEnrollDiagram.jpg)
+- **Instructor grading flow**
+  - `2024493_2024456_instrGradingDiagram.jpg`
+  - ![Instructor grading flow](2024493_2024456_instrGradingDiagram.jpg)
+- **Admin maintenance flow**
+  - `2024493_2024456_adminMaintenanceDiagram.jpg`
+  - ![Admin maintenance flow](2024493_2024456_adminMaintenanceDiagram.jpg)
+
+Other deliverables:
+
+- `2024493_2024456_Report.pdf`
+- `2024493_2024456_Testing.pdf`
+- `2024493_2024456_demo.mkv`
+
+## Getting started
+
+### Prerequisites
+
+- **Java**: JDK 11 or newer
+- **OS**: Windows / Linux / macOS
+
+### Compile
+
+From the repository root (where `src/`, `lib/`, and `data/` live):
+
+#### Windows (PowerShell)
+
+```powershell
 if (!(Test-Path out)) { New-Item -ItemType Directory -Path out | Out-Null }
 $sources = Get-ChildItem -Recurse -File -Path src -Filter *.java | ForEach-Object { $_.FullName }
 javac -cp "lib\sqlite-jdbc-3.50.3.0.jar" -d out $sources
+```
 
-Linux/Mac:
+#### Linux / macOS
+
+```bash
 mkdir -p out
 find src -name "*.java" > sources.txt
 javac -cp "lib/sqlite-jdbc-3.50.3.0.jar" -d out @sources.txt
 rm sources.txt
+```
 
-RUNNING:
+### Run
 
-Windows (PowerShell):
+Note: the `--enable-native-access=ALL-UNNAMED` flag is used to ensure compatibility with the bundled SQLite JDBC driver on newer Java versions.
+
+#### Windows (PowerShell)
+
+```powershell
 java --enable-native-access=ALL-UNNAMED -cp "out;lib\sqlite-jdbc-3.50.3.0.jar" Main
+```
 
-Linux/Mac:
+#### Linux / macOS
 
+```bash
 java --enable-native-access=ALL-UNNAMED -cp "out:lib/sqlite-jdbc-3.50.3.0.jar" Main
+```
 
-Default Accounts
+## Default accounts (seed data)
+
+On startup, the entry point (`Main.java`) initializes the databases and creates demo users.
+
+Important behavior to be aware of:
+
+- The current `Main.java` **clears existing data** (`clearAllData()` and `clearAllUsers()`) and then re-seeds demo data.
+- This is useful for testing/demos, but means data will not persist across runs unless you adjust that logic.
+
+Common demo accounts:
+
 | Username | Password | Role |
 |----------|----------|------|
-| admin1 | adminpass | Admin |
-| inst1 | instpass | Instructor |
-| stu1 | stupass | Student |
-| stu2 | stupass | Student |
+| `admin1` | `adminpass` | `admin` |
+| `inst1` | `instpass` | `instructor` |
+| `stu1` | `stupass` | `student` |
+| `stu2` | `stupass` | `student` |
 
-These accounts and some additional database testing accounts are automatically created on first run. You can change passwords after logging in.
+## Databases
 
-Project Structure
+The application uses two SQLite databases under `data/`:
 
-Project/
-├── data/              # Database files
+### Auth DB (`data/auth.db`)
+
+- `users`
+  - `username` (PK)
+  - `password_hash`
+  - `role`
+
+### ERP DB (`data/erp.db`)
+
+Tables (created in `src/db/erpDB.java`):
+
+- `students`
+- `instructors`
+- `courses`
+- `sections`
+- `enrollments`
+- `grades`
+- `grading_criteria`
+- `grade_breakdown`
+- `settings` (includes `maintenance_mode`)
+
+## Backup and restore (CSV)
+
+The admin dashboard supports CSV backup/restore via `src/util/BackupManager.java`:
+
+- Export creates **one CSV per table**.
+- Filenames are prefixed as:
+  - `erp_<table>.csv` for ERP DB tables
+  - `auth_users.csv` for the Auth DB
+
+## Transcript export
+
+From the **Student Dashboard**:
+
+- Click **Download CSV** to export transcript.
+- Default suggested filename:
+  - `<Student_Name>_transcript.csv` (spaces converted to underscores)
+- **Download PDF** currently shows an info message (PDF export is not implemented yet).
+
+## Project structure
+
+```
+.
+├── data/
 │   ├── auth.db
 │   └── erp.db
-├── lib/               # External libraries
+├── lib/
 │   └── sqlite-jdbc-3.50.3.0.jar
-├── src/               # Source code
+├── src/
 │   ├── db/
 │   ├── model/
 │   ├── service/
 │   ├── ui/
 │   └── util/
-├── README.md          # Documentation
-└── Main.java          # Entry point
+├── README.md
+└── src/Main.java
+```
 
+## Security notes
 
-Security Features
+- Passwords are not stored in plaintext.
+- Password hashing is implemented in `src/util/PasswordUtils.java` using **SHA-256**.
+- Authentication is isolated in a separate database (`data/auth.db`).
 
-- Password Hashing: All passwords are hashed using a secure algorithm (stored in "util/PasswordUtils.java")
-- Separate Auth DB: Authentication data is stored separately from ERP data
-- Role-based Access: Each user can only access features appropriate to their role
-- Maintenance Mode: Admins can enable maintenance mode to prevent changes while allowing viewing
+## Troubleshooting
 
-Access Rules
+- **Wrong classpath separator**:
+  - Windows uses `;` in `-cp`
+  - Linux/macOS uses `:` in `-cp`
+- **Images not loading**:
+  - Run the app from the project root so relative paths like `src/ui/iiitdbackground.png` resolve.
+- **SQLite JDBC errors on newer Java**:
+  - Ensure you run with `--enable-native-access=ALL-UNNAMED` as shown above.
+- **"Database got cleared" surprise**:
+  - This is expected with the current `Main.java` seed logic (clears + re-seeds at startup).
 
- Admin
-- Full control over all system features
-- Can manage users, courses, sections, and assignments
-- Can toggle maintenance mode
-
- Instructor
-- Can only manage their own assigned sections
-- Can enter grades for students in their sections
-- Cannot modify other instructors' data
-
- Student
-- Can only view and manage their own registrations
-- Can register/drop sections (when maintenance mode is off)
-- Cannot view or modify other students' data
-
-Maintenance Mode
+## Maintenance mode
 
 When maintenance mode is enabled:
 - Students and instructors can still log in and view data
 - All write operations (register, drop, grade entry) are blocked
 - A visible banner is displayed in the UI
 - Only admins can toggle maintenance mode
+
+## License
+
+No license file is included in this repository. This project appears to be for academic/educational use.
 
